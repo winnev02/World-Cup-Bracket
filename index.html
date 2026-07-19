@@ -126,17 +126,36 @@
     .team-papua-new-guinea{--team:#111;--teamText:#f4d03f}
     .team-france{--team:#173b8f;--teamText:#fff}
 
+    
     .pick.team-colour{
-      background:color-mix(in srgb,var(--team) 30%,#08142f);
-      border-color:color-mix(in srgb,var(--team) 65%,#314873);
-      color:#fff;
+      background:var(--team);
+      border:2px solid var(--teamBorder);
+      color:var(--teamText);
+      opacity:1;
+      transform:none;
+      box-shadow:none;
     }
-    .pick.team-colour small{color:rgba(255,255,255,.72)}
+    .pick.team-colour small{
+      color:var(--teamText);
+      opacity:.78;
+    }
+    .pick.team-colour:hover{
+      filter:brightness(1.04);
+      transform:translateY(-1px);
+    }
     .pick.team-colour.selected{
-      background:var(--team);border-color:var(--team);color:var(--teamText);
-      box-shadow:0 12px 26px color-mix(in srgb,var(--team) 26%,transparent);
+      background:var(--team);
+      border-color:#ffffff;
+      color:var(--teamText);
+      box-shadow:
+        0 0 0 3px rgba(57,217,255,.34),
+        0 10px 24px rgba(0,0,0,.22);
+      transform:translateY(-2px);
     }
-    .pick.team-colour.selected small{color:var(--teamText);opacity:.72}
+    .pick.team-colour.selected small{
+      color:var(--teamText);
+      opacity:.88;
+    }
 
     .tables{display:grid;grid-template-columns:1fr 1.2fr;gap:14px}
     .table-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:900;margin:0 0 9px}
@@ -185,7 +204,47 @@
       .section-head{align-items:flex-start;flex-direction:column}
       .pick{font-size:.83rem;padding:7px}
     }
-  </style>
+  
+    .pick{
+      min-height:98px;
+      height:100%;
+    }
+    .pick .team-name,
+    .pick strong{
+      line-height:1.08;
+    }
+    .match-title{
+      min-height:48px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+    .match-card{
+      display:flex;
+      flex-direction:column;
+    }
+    .pick-grid{
+      align-items:stretch;
+    }
+    @media(max-width:560px){
+      .pick{
+        min-height:92px;
+        padding:14px 10px;
+      }
+      .pick strong{
+        font-size:clamp(16px,4.5vw,21px);
+      }
+      .pick small{
+        font-size:clamp(14px,4vw,18px);
+      }
+      .match-title{
+        font-size:clamp(19px,5vw,25px);
+      }
+    }
+
+</style>
 </head>
 <body>
 <main class="shell">
@@ -260,20 +319,20 @@
 <script>
 const flags={
   "Australia":"🇦🇺","New Zealand":"🇳🇿","Fiji":"🇫🇯","Cook Islands":"🇨🇰",
-  "England":"🏴","Samoa":"🇼🇸","Lebanon":"🇱🇧","Tonga":"🇹🇴","Papua New Guinea":"🇵🇬","France":"🇫🇷"
+  "England":"🏴󠁧󠁢󠁥󠁮󠁧󠁿","Samoa":"🇼🇸","Lebanon":"🇱🇧","Tonga":"🇹🇴","Papua New Guinea":"🇵🇬","France":"🇫🇷"
 };
 
 const teamPalette={
-"Australia":["#F7C600","#063C2D","#E1B400"],
-"New Zealand":["#111111","#FFFFFF","#333333"],
-"Fiji":["#68BFE5","#10224A","#4EA4CA"],
-"Cook Islands":["#1D8D55","#FFFFFF","#176F44"],
-"England":["#F5F5F5","#C8102E","#D8D8D8"],
-"Samoa":["#1746A2","#FFFFFF","#123A84"],
-"Lebanon":["#D51F2E","#FFFFFF","#A81824"],
-"Tonga":["#C10000","#FFFFFF","#900000"],
-"Papua New Guinea":["#111111","#F4D03F","#333333"],
-"France":["#173B8F","#FFFFFF","#0F2A6C"]
+  "Australia":{bg:"#F7C600",text:"#063C2D",border:"#FFE56A"},
+  "New Zealand":{bg:"#111111",text:"#FFFFFF",border:"#5A5A5A"},
+  "Fiji":{bg:"#68BFE5",text:"#10224A",border:"#BEEBFF"},
+  "Cook Islands":{bg:"#1D8D55",text:"#FFFFFF",border:"#59C98C"},
+  "England":{bg:"#F4F4F4",text:"#C8102E",border:"#FFFFFF"},
+  "Samoa":{bg:"#1F55B5",text:"#FFFFFF",border:"#6E9CFF"},
+  "Lebanon":{bg:"#D51F2E",text:"#FFFFFF",border:"#FF7882"},
+  "Tonga":{bg:"#C10000",text:"#FFFFFF",border:"#FF6666"},
+  "Papua New Guinea":{bg:"#111111",text:"#F4D03F",border:"#6A6A6A"},
+  "France":{bg:"#173B8F",text:"#FFFFFF",border:"#5E83E3"}
 };
 
 const teamsA=["Australia","New Zealand","Fiji","Cook Islands"];
@@ -313,9 +372,9 @@ b.className=`pick team-colour ${teamSlug(option.winner)}`;
 b.type="button";
 const p=teamPalette[option.winner];
 if(p){
-b.style.setProperty("--team",p[0]);
-b.style.setProperty("--teamText",p[1]);
-b.style.setProperty("--teamBorder",p[2]);
+b.style.setProperty("--team",p.bg);
+b.style.setProperty("--teamText",p.text);
+b.style.setProperty("--teamBorder",p.border);
 }
   if(selected&&selected.winner===option.winner&&selected.margin===option.margin)b.classList.add("selected");
   b.innerHTML=`<span class="flag">${flags[option.winner]}</span> ${option.winner}<small>${option.margin==="1-10"?"by 1–10":"by 11+"}</small>`;
