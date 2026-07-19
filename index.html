@@ -115,6 +115,27 @@
     }
     .pick.selected small{color:#14354d}
 
+
+    .flag-icon{
+      width:28px;
+      height:19px;
+      object-fit:cover;
+      border-radius:3px;
+      box-shadow:0 0 0 1px rgba(255,255,255,.22);
+      flex:0 0 auto;
+      vertical-align:middle;
+    }
+    .flag-icon.small{width:24px;height:16px}
+    .flag-icon.large{width:40px;height:27px;border-radius:4px}
+    .team-chip{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      border-radius:999px;
+      padding:6px 10px;
+      font-weight:900;
+    }
+
     .team-australia{--team:#f7c600;--teamText:#063c2d}
     .team-new-zealand{--team:#111;--teamText:#fff}
     .team-fiji{--team:#70d6f5;--teamText:#10224a}
@@ -128,7 +149,7 @@
 
     .pick.team-colour{
       background:color-mix(in srgb,var(--team) 30%,#08142f);
-      border-color:color-mix(in srgb,var(--team) 65%,#314873);
+      border-color:var(--teamBorder);
       color:#fff;
     }
     .pick.team-colour small{color:rgba(255,255,255,.72)}
@@ -160,7 +181,7 @@
       background:linear-gradient(135deg,var(--accent),var(--accent2));color:#040b22
     }
     .champion span{font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;font-weight:900;opacity:.65}
-    .champion strong{display:block;font-size:clamp(2.4rem,7vw,5rem);letter-spacing:-.065em;margin:5px 0}
+    .champion strong{display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(2.4rem,7vw,5rem);letter-spacing:-.065em;margin:5px 0}
     .hidden{display:none!important}
     .share-preview{margin-top:16px}
     canvas{max-width:100%;border-radius:20px;border:1px solid var(--line);display:none}
@@ -260,10 +281,33 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const flags={
-  "Australia":"🇦🇺","New Zealand":"🇳🇿","Fiji":"🇫🇯","Cook Islands":"🇨🇰",
-  "England":"🏴","Samoa":"🇼🇸","Lebanon":"🇱🇧","Tonga":"🇹🇴","Papua New Guinea":"🇵🇬","France":"🇫🇷"
+const flagFiles={
+  "Australia":"flags/au.svg",
+  "New Zealand":"flags/nz.svg",
+  "Fiji":"flags/fj.svg",
+  "Cook Islands":"flags/ck.svg",
+  "England":"flags/gb-eng.svg",
+  "Samoa":"flags/ws.svg",
+  "Lebanon":"flags/lb.svg",
+  "Tonga":"flags/to.svg",
+  "Papua New Guinea":"flags/pg.svg",
+  "France":"flags/fr.svg"
 };
+
+const teamPalette={
+  "Australia":{bg:"#F7C600",text:"#063C2D",border:"#E1B400"},
+  "New Zealand":{bg:"#111111",text:"#FFFFFF",border:"#3A3A3A"},
+  "Fiji":{bg:"#68BFE5",text:"#10224A",border:"#4EA4CA"},
+  "Cook Islands":{bg:"#1D8D55",text:"#FFFFFF",border:"#176F44"},
+  "England":{bg:"#F5F5F5",text:"#C8102E",border:"#D9D9D9"},
+  "Samoa":{bg:"#1746A2",text:"#FFFFFF",border:"#0F347B"},
+  "Lebanon":{bg:"#D51F2E",text:"#FFFFFF",border:"#A91522"},
+  "Tonga":{bg:"#C10000",text:"#FFFFFF",border:"#940000"},
+  "Papua New Guinea":{bg:"#111111",text:"#F4D03F",border:"#3A3A3A"},
+  "France":{bg:"#173B8F",text:"#FFFFFF",border:"#0F2A6C"}
+};
+function flagIcon(team,extraClass=""){return `<img class="flag-icon ${extraClass}" src="${flagFiles[team]}" alt="${team} flag">`}
+
 const teamsA=["Australia","New Zealand","Fiji","Cook Islands"];
 const teamsB=["England","Samoa","Lebanon"];
 const teamsC=["Tonga","Papua New Guinea","France"];
@@ -296,14 +340,20 @@ function updateUrl(){
   history.replaceState(null,"",u)
 }
 function pickButton(option,selected,onClick){
-  const b=document.createElement("button");b.className=`pick team-colour ${teamSlug(option.winner)}`;b.type="button";
+  const b=document.createElement("button");
+  b.className=`pick team-colour ${teamSlug(option.winner)}`;
+  b.type="button";
+  const palette=teamPalette[option.winner];
+  b.style.setProperty("--team",palette.bg);
+  b.style.setProperty("--teamText",palette.text);
+  b.style.setProperty("--teamBorder",palette.border);
   if(selected&&selected.winner===option.winner&&selected.margin===option.margin)b.classList.add("selected");
-  b.innerHTML=`<span class="flag">${flags[option.winner]}</span> ${option.winner}<small>${option.margin==="1-10"?"by 1–10":"by 11+"}</small>`;
+  b.innerHTML=`${flagIcon(option.winner)} ${option.winner}<small>${option.margin==="1-10"?"by 1–10":"by 11+"}</small>`;
   b.onclick=onClick;return b
 }
 function renderGame(group,game,i){
   const card=document.createElement("article");card.className="match";
-  card.innerHTML=`<div class="match-title"><span class="flag">${flags[game[0]]}</span>${game[0]} <span style="color:var(--muted)">vs</span> ${game[1]}<span class="flag">${flags[game[1]]}</span></div>`;
+  card.innerHTML=`<div class="match-title">${flagIcon(game[0])}${game[0]} <span style="color:var(--muted)">vs</span> ${game[1]}${flagIcon(game[1])}</div>`;
   const opts=document.createElement("div");opts.className="options";
   const selected=state.pool[key(group,i)];
   [{winner:game[0],margin:"1-10"},{winner:game[0],margin:"11+"},{winner:game[1],margin:"1-10"},{winner:game[1],margin:"11+"}]
@@ -318,10 +368,10 @@ function ladder(teams,group,games){
   return Object.values(s).sort((a,b)=>b.pts-a.pts||b.pd-a.pd||b.w-a.w||a.team.localeCompare(b.team))
 }
 function table(id,rows){
-  document.getElementById(id).innerHTML=rows.map((r,i)=>`<tr class="${i<2?"qualifier":""}"><td><span class="seed">${i+1}</span></td><td><span class="flag">${flags[r.team]}</span> <strong>${r.team}</strong></td><td>${r.p}</td><td>${r.w}</td><td>${r.l}</td><td>${r.pd>0?"+":""}${r.pd}</td><td><strong>${r.pts}</strong></td></tr>`).join("")
+  document.getElementById(id).innerHTML=rows.map((r,i)=>`<tr class="${i<2?"qualifier":""}"><td><span class="seed">${i+1}</span></td><td><span class="team-chip" style="background:${teamPalette[r.team].bg};color:${teamPalette[r.team].text};border:1px solid ${teamPalette[r.team].border}">${flagIcon(r.team,"small")}<strong>${r.team}</strong></span></td><td>${r.p}</td><td>${r.w}</td><td>${r.l}</td><td>${r.pd>0?"+":""}${r.pd}</td><td><strong>${r.pts}</strong></td></tr>`).join("")
 }
 function knockout(id,teams,selected,setter){
-  const c=document.getElementById(id);c.innerHTML=`<div class="match-title"><span class="flag">${flags[teams[0]]}</span>${teams[0]} <span style="color:var(--muted)">vs</span> ${teams[1]}<span class="flag">${flags[teams[1]]}</span></div>`;
+  const c=document.getElementById(id);c.innerHTML=`<div class="match-title">${flagIcon(teams[0])}${teams[0]} <span style="color:var(--muted)">vs</span> ${teams[1]}${flagIcon(teams[1])}</div>`;
   const opts=document.createElement("div");opts.className="options";
   teams.forEach(t=>["1-10","11+"].forEach(m=>{const o={winner:t,margin:m};opts.appendChild(pickButton(o,selected,()=>{setter(o);render()}))}));
   c.appendChild(opts)
@@ -344,7 +394,7 @@ function renderBracket(a,bc){
   }else f.innerHTML='<div class="locked">Pick both semi-final winners.</div>';
   const box=document.getElementById("championBox");
   box.classList.toggle("hidden",!state.final);
-  if(state.final){document.getElementById("championName").textContent=`${flags[state.final.winner]} ${state.final.winner}`;document.getElementById("championMargin").textContent=`Winning the final by ${state.final.margin==="1-10"?"1–10":"11+"}`}
+  if(state.final){document.getElementById("championName").innerHTML=`${flagIcon(state.final.winner,"large")} ${state.final.winner}`;document.getElementById("championMargin").textContent=`Winning the final by ${state.final.margin==="1-10"?"1–10":"11+"}`}
 }
 function render(){
   const aWrap=document.getElementById("gamesA"),bcWrap=document.getElementById("gamesBC");aWrap.innerHTML="";bcWrap.innerHTML="";
@@ -370,7 +420,18 @@ function fitText(ctx,text,maxWidth,startSize,minSize=24){
   while(ctx.measureText(text).width>maxWidth&&size>minSize){size-=2;ctx.font=`900 ${size}px Inter, Arial`}
   return size
 }
-function drawShareImage(){
+
+async function preloadFlagImages(){
+  await Promise.all(Object.values(flagFiles).map(src=>new Promise(resolve=>{
+    const img=new Image();
+    img.onload=resolve;
+    img.onerror=resolve;
+    img.src=src;
+  })));
+}
+
+async function drawShareImage(){
+  await preloadFlagImages();
   if(!state.final){toast("Finish the bracket first");return}
   const c=document.getElementById("shareCanvas"),ctx=c.getContext("2d"),W=c.width,H=c.height;
   const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,"#040b22");grad.addColorStop(1,"#10255a");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
@@ -388,9 +449,10 @@ function drawShareImage(){
   y+=42;drawVersus(ctx,semis[1][0],semis[1][1],semis[1][2],70,y,940);y+=170;
   ctx.fillStyle="#39d9ff";ctx.font="900 25px Inter, Arial";ctx.fillText("WORLD CUP FINAL",70,y);
   y+=42;drawVersus(ctx,state.semi1.winner,state.semi2.winner,state.final,70,y,940);y+=180;
-  ctx.fillStyle="#39d9ff";roundRect(ctx,70,y,940,180,28,true,false);
-  ctx.fillStyle="#040b22";ctx.font="900 25px Inter, Arial";ctx.fillText("MY WORLD CHAMPION",110,y+48);
-  const champ=`${flags[state.final.winner]} ${state.final.winner}`;
+  const championPalette=teamPalette[state.final.winner];
+  ctx.fillStyle=championPalette.bg;roundRect(ctx,70,y,940,180,28,true,false);
+  ctx.fillStyle=championPalette.text;ctx.font="900 25px Inter, Arial";ctx.fillText("MY WORLD CHAMPION",110,y+48);
+  const champ=`${state.final.winner}`;
   const fs=fitText(ctx,champ,850,76,44);ctx.font=`900 ${fs}px Inter, Arial`;ctx.fillText(champ,110,y+125);
   ctx.font="700 25px Inter, Arial";ctx.fillText(`Final margin: ${state.final.margin==="1-10"?"1–10":"11+"}`,110,y+160);
   ctx.fillStyle="#9eadd1";ctx.font="600 22px Inter, Arial";ctx.fillText("Build yours with the RLWC 2026 Predictor",70,1310);
@@ -398,9 +460,16 @@ function drawShareImage(){
 }
 function drawVersus(ctx,t1,t2,pick,x,y,w){
   ctx.fillStyle="#0e1d43";roundRect(ctx,x,y,w,120,22,true,false);
-  ctx.fillStyle="#fff";ctx.font="900 34px Inter, Arial";ctx.fillText(`${flags[t1]} ${t1}`,x+28,y+48);
-  ctx.fillText(`${flags[t2]} ${t2}`,x+28,y+96);
-  ctx.fillStyle="#39d9ff";ctx.font="900 29px Inter, Arial";ctx.textAlign="right";ctx.fillText(`${flags[pick.winner]} ${pick.winner} by ${pick.margin==="1-10"?"1–10":"11+"}`,x+w-28,y+74);ctx.textAlign="left"
+  ctx.fillStyle="#fff";ctx.font="900 34px Inter, Arial";ctx.fillText(`${t1}`,x+28,y+48);
+  ctx.fillText(`${t2}`,x+28,y+96);
+  const p=teamPalette[pick.winner];
+  ctx.fillStyle=p.bg;
+  roundRect(ctx,x+w-360,y+28,332,64,18,true,false);
+  ctx.fillStyle=p.text;
+  ctx.font="900 27px Inter, Arial";
+  ctx.textAlign="center";
+  ctx.fillText(`${pick.winner} by ${pick.margin==="1-10"?"1–10":"11+"}`,x+w-194,y+68);
+  ctx.textAlign="left"
 }
 function roundRect(ctx,x,y,w,h,r,fill,stroke){
   if(w<2*r)r=w/2;if(h<2*r)r=h/2;ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();if(fill)ctx.fill();if(stroke)ctx.stroke()
