@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#07110b" />
-  <meta name="description" content="Build and share your 2026 Rugby League World Cup predictions." />
+  <meta name="theme-color" content="#040b22" />
+  <meta name="description" content="Build and share your Rugby League World Cup 2026 predictions." />
   <title>RLWC 2026 Predictor</title>
   <style>
     :root{
-      --bg:#07110b;
-      --panel:#0e1b13;
-      --panel2:#13241a;
-      --line:#284132;
-      --text:#f7fff9;
-      --muted:#9eb4a5;
-      --accent:#d8ff45;
-      --accent2:#95ffca;
+      --bg:#040b22;
+      --panel:#091535;
+      --panel2:#0e1d43;
+      --line:#263963;
+      --text:#f8fbff;
+      --muted:#9eadd1;
+      --accent:#39d9ff;
+      --accent2:#ff4f9a;
       --danger:#ff7474;
       --shadow:0 24px 80px rgba(0,0,0,.38);
     }
@@ -27,8 +27,8 @@
       font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
       color:var(--text);
       background:
-        radial-gradient(circle at 85% 5%,rgba(216,255,69,.13),transparent 28rem),
-        radial-gradient(circle at 10% 30%,rgba(149,255,202,.08),transparent 24rem),
+        radial-gradient(circle at 85% 5%,rgba(57,217,255,.16),transparent 28rem),
+        radial-gradient(circle at 10% 30%,rgba(255,79,154,.10),transparent 24rem),
         var(--bg);
     }
     button{font:inherit}
@@ -50,6 +50,15 @@
       position:absolute;right:-12px;top:-26px;
       font-weight:1000;font-size:clamp(7rem,18vw,15rem);
       letter-spacing:-.08em;color:rgba(255,255,255,.025)
+    }
+    .hero .hero-copy:before{
+      content:"";
+      display:block;
+      width:84px;
+      height:7px;
+      border-radius:999px;
+      background:linear-gradient(90deg,var(--accent2),var(--accent));
+      margin-bottom:20px;
     }
     .hero:after{
       content:"🏉";
@@ -76,9 +85,9 @@
       border-radius:999px;padding:12px 17px;font-weight:850;cursor:pointer;
       transition:.18s ease
     }
-    .btn:hover{transform:translateY(-2px);border-color:#4e745c}
-    .btn.primary{background:var(--accent);border-color:var(--accent);color:#0c1306}
-    .btn.secondary{background:var(--accent2);border-color:var(--accent2);color:#07110b}
+    .btn:hover{transform:translateY(-2px);border-color:#536fae}
+    .btn.primary{background:var(--accent);border-color:var(--accent);color:#03101d}
+    .btn.secondary{background:var(--accent2);border-color:var(--accent2);color:#fff}
     .btn.danger{color:#ffb3b3}
     .section{border-radius:24px;padding:clamp(18px,3vw,30px);margin-top:16px}
     .section-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;margin-bottom:18px}
@@ -89,22 +98,48 @@
       border:1px solid var(--line);background:var(--panel2);border-radius:18px;padding:14px;
       transition:.2s ease
     }
-    .match:has(.selected){border-color:#6f8c77;box-shadow:inset 0 0 0 1px rgba(216,255,69,.08)}
+    .match:has(.selected){border-color:#5578c4;box-shadow:inset 0 0 0 1px rgba(57,217,255,.10)}
     .match-title{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;font-weight:950;margin-bottom:12px;letter-spacing:-.02em}
     .flag{font-size:1.4rem}
     .options{display:grid;grid-template-columns:1fr 1fr;gap:7px}
     .pick{
-      min-height:58px;border:1px solid #35513e;background:#0b160f;color:var(--text);
+      min-height:58px;border:1px solid #314873;background:#08142f;color:var(--text);
       border-radius:13px;padding:8px;font-weight:850;cursor:pointer;line-height:1.1;
       transition:.16s ease
     }
-    .pick:hover{transform:translateY(-1px);border-color:#587865}
+    .pick:hover{transform:translateY(-1px);border-color:#607fc2}
     .pick small{display:block;color:var(--muted);font-weight:700;margin-top:4px}
     .pick.selected{
       background:var(--accent);border-color:var(--accent);color:#0a1207;
-      box-shadow:0 10px 22px rgba(216,255,69,.14)
+      box-shadow:0 10px 22px rgba(57,217,255,.18)
     }
-    .pick.selected small{color:#43501d}
+    .pick.selected small{color:#14354d}
+
+    .team-australia{--team:#f7c600;--teamText:#063c2d}
+    .team-new-zealand{--team:#111;--teamText:#fff}
+    .team-fiji{--team:#70d6f5;--teamText:#10224a}
+    .team-cook-islands{--team:#1d8d55;--teamText:#fff}
+    .team-england{--team:#f5f5f5;--teamText:#c8102e}
+    .team-samoa{--team:#1746a2;--teamText:#fff}
+    .team-lebanon{--team:#d51f2e;--teamText:#fff}
+    .team-tonga{--team:#d71920;--teamText:#fff}
+    .team-papua-new-guinea{--team:#111;--teamText:#f4d03f}
+    .team-france{--team:#173b8f;--teamText:#fff}
+
+    .pick.team-colour{
+      background:color-mix(in srgb,var(--team) 30%,#08142f);
+      border-color:color-mix(in srgb,var(--team) 65%,#314873);
+      color:#fff;
+    }
+    .pick.team-colour small{color:rgba(255,255,255,.72)}
+    .pick.team-colour.selected{
+      background:var(--team);
+      border-color:var(--team);
+      color:var(--teamText);
+      box-shadow:0 12px 26px color-mix(in srgb,var(--team) 26%,transparent);
+    }
+    .pick.team-colour.selected small{color:var(--teamText);opacity:.72}
+
     .tables{display:grid;grid-template-columns:1fr 1.2fr;gap:14px}
     .table-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:900;margin:0 0 9px}
     .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--panel2)}
@@ -113,16 +148,16 @@
     th{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
     th:nth-child(2),td:nth-child(2){text-align:left}
     tr:last-child td{border-bottom:none}
-    tr.qualifier{background:rgba(216,255,69,.08)}
-    .seed{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#203126;font-size:.75rem;font-weight:900}
+    tr.qualifier{background:rgba(57,217,255,.10)}
+    .seed{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#1b2c55;font-size:.75rem;font-weight:900}
     .bracket-grid{display:grid;grid-template-columns:1fr 160px 1fr;gap:14px;align-items:center}
     .final-card{border:1px solid var(--line);background:var(--panel2);border-radius:18px;padding:16px}
     .round{font-size:.72rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;font-weight:900;margin-bottom:11px}
     .connector{text-align:center;color:var(--muted);font-weight:850;font-size:.84rem}
-    .locked{padding:28px;border:1px dashed #3f604a;border-radius:17px;text-align:center;color:var(--muted)}
+    .locked{padding:28px;border:1px dashed #435d96;border-radius:17px;text-align:center;color:var(--muted)}
     .champion{
       margin-top:16px;border-radius:22px;padding:28px;text-align:center;
-      background:linear-gradient(135deg,var(--accent),var(--accent2));color:#07110b
+      background:linear-gradient(135deg,var(--accent),var(--accent2));color:#040b22
     }
     .champion span{font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;font-weight:900;opacity:.65}
     .champion strong{display:block;font-size:clamp(2.4rem,7vw,5rem);letter-spacing:-.065em;margin:5px 0}
@@ -131,7 +166,7 @@
     canvas{max-width:100%;border-radius:20px;border:1px solid var(--line);display:none}
     .toast{
       position:fixed;left:50%;bottom:20px;transform:translate(-50%,15px);
-      padding:11px 16px;border-radius:999px;background:white;color:#07110b;
+      padding:11px 16px;border-radius:999px;background:white;color:#040b22;
       font-weight:900;opacity:0;transition:.2s ease;pointer-events:none;z-index:50;box-shadow:var(--shadow)
     }
     .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -158,9 +193,9 @@
 <main class="shell">
   <section class="hero">
     <div class="hero-copy">
-      <div class="kicker">2026 Rugby League World Cup</div>
-      <h1>Pick every match. Build your final.</h1>
-      <p>Choose each winner by 1–10 or 11+, watch the ladders update live, then share your completed World Cup bracket.</p>
+      <div class="kicker">Rugby League World Cup 2026</div>
+      <h1>Your nation. Your picks. The ultimate stage.</h1>
+      <p>Choose every winner by 1–10 or 11+, watch the ladders update live, then share your journey to the ultimate stage.</p>
     </div>
   </section>
 
@@ -220,7 +255,7 @@
     </div>
   </section>
 
-  <footer>Unofficial fan-made tournament predictor.</footer>
+  <footer>Unofficial fan-made predictor inspired by the tournament’s navy-led visual direction. No official logos used.</footer>
 </main>
 <div class="toast" id="toast"></div>
 
@@ -241,6 +276,7 @@ const state={pool:{},semi1:null,semi2:null,final:null};
 const margins={"1-10":6,"11+":14};
 
 function key(group,i){return `${group}-${i}`}
+function teamSlug(team){return "team-"+team.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"")}
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2200)}
 function compactState(){return {p:state.pool,s1:state.semi1,s2:state.semi2,f:state.final}}
 function encodeState(){
@@ -260,7 +296,7 @@ function updateUrl(){
   history.replaceState(null,"",u)
 }
 function pickButton(option,selected,onClick){
-  const b=document.createElement("button");b.className="pick";b.type="button";
+  const b=document.createElement("button");b.className=`pick team-colour ${teamSlug(option.winner)}`;b.type="button";
   if(selected&&selected.winner===option.winner&&selected.margin===option.margin)b.classList.add("selected");
   b.innerHTML=`<span class="flag">${flags[option.winner]}</span> ${option.winner}<small>${option.margin==="1-10"?"by 1–10":"by 11+"}</small>`;
   b.onclick=onClick;return b
@@ -321,7 +357,7 @@ function render(){
   updateUrl()
 }
 async function shareLink(){
-  const data={title:"My RLWC 2026 predictions",text:state.final?`I picked ${state.final.winner} to win the 2026 Rugby League World Cup.`:"Make your 2026 Rugby League World Cup bracket.",url:shareUrl()};
+  const data={title:"My RLWC 2026 predictions",text:state.final?`I picked ${state.final.winner} to win the Rugby League World Cup 2026.`:"Make your Rugby League World Cup 2026 bracket.",url:shareUrl()};
   if(navigator.share){try{await navigator.share(data)}catch(e){}}else{await navigator.clipboard.writeText(data.url);toast("Share link copied")}
 }
 function randomise(){
@@ -337,34 +373,34 @@ function fitText(ctx,text,maxWidth,startSize,minSize=24){
 function drawShareImage(){
   if(!state.final){toast("Finish the bracket first");return}
   const c=document.getElementById("shareCanvas"),ctx=c.getContext("2d"),W=c.width,H=c.height;
-  const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,"#07110b");grad.addColorStop(1,"#17331f");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
-  ctx.fillStyle="rgba(216,255,69,.08)";ctx.beginPath();ctx.arc(930,170,250,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#d8ff45";ctx.font="900 34px Inter, Arial";ctx.fillText("2026 RUGBY LEAGUE WORLD CUP",70,90);
+  const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,"#040b22");grad.addColorStop(1,"#10255a");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="rgba(57,217,255,.10)";ctx.beginPath();ctx.arc(930,170,250,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#39d9ff";ctx.font="900 34px Inter, Arial";ctx.fillText("2026 RUGBY LEAGUE WORLD CUP",70,90);
   ctx.fillStyle="#ffffff";ctx.font="900 84px Inter, Arial";ctx.fillText("MY WORLD CUP",70,190);ctx.fillText("PREDICTIONS",70,280);
-  ctx.fillStyle="#9eb4a5";ctx.font="600 29px Inter, Arial";ctx.fillText("Semi-finalists, finalists and champion",70,335);
+  ctx.fillStyle="#9eadd1";ctx.font="600 29px Inter, Arial";ctx.fillText("Semi-finalists, finalists and champion",70,335);
 
   const a=ladder(teamsA,"A",gamesA),bc=ladder([...teamsB,...teamsC],"BC",gamesBC);
   const semis=[[a[1].team,bc[0].team,state.semi1],[a[0].team,bc[1].team,state.semi2]];
   let y=430;
-  ctx.fillStyle="#d8ff45";ctx.font="900 25px Inter, Arial";ctx.fillText("SEMI-FINAL 1",70,y);
+  ctx.fillStyle="#39d9ff";ctx.font="900 25px Inter, Arial";ctx.fillText("SEMI-FINAL 1",70,y);
   y+=42;drawVersus(ctx,semis[0][0],semis[0][1],semis[0][2],70,y,940);y+=150;
-  ctx.fillStyle="#d8ff45";ctx.font="900 25px Inter, Arial";ctx.fillText("SEMI-FINAL 2",70,y);
+  ctx.fillStyle="#39d9ff";ctx.font="900 25px Inter, Arial";ctx.fillText("SEMI-FINAL 2",70,y);
   y+=42;drawVersus(ctx,semis[1][0],semis[1][1],semis[1][2],70,y,940);y+=170;
-  ctx.fillStyle="#d8ff45";ctx.font="900 25px Inter, Arial";ctx.fillText("WORLD CUP FINAL",70,y);
+  ctx.fillStyle="#39d9ff";ctx.font="900 25px Inter, Arial";ctx.fillText("WORLD CUP FINAL",70,y);
   y+=42;drawVersus(ctx,state.semi1.winner,state.semi2.winner,state.final,70,y,940);y+=180;
-  ctx.fillStyle="#d8ff45";roundRect(ctx,70,y,940,180,28,true,false);
-  ctx.fillStyle="#07110b";ctx.font="900 25px Inter, Arial";ctx.fillText("MY WORLD CHAMPION",110,y+48);
+  ctx.fillStyle="#39d9ff";roundRect(ctx,70,y,940,180,28,true,false);
+  ctx.fillStyle="#040b22";ctx.font="900 25px Inter, Arial";ctx.fillText("MY WORLD CHAMPION",110,y+48);
   const champ=`${flags[state.final.winner]} ${state.final.winner}`;
   const fs=fitText(ctx,champ,850,76,44);ctx.font=`900 ${fs}px Inter, Arial`;ctx.fillText(champ,110,y+125);
   ctx.font="700 25px Inter, Arial";ctx.fillText(`Final margin: ${state.final.margin==="1-10"?"1–10":"11+"}`,110,y+160);
-  ctx.fillStyle="#9eb4a5";ctx.font="600 22px Inter, Arial";ctx.fillText("Build yours with the RLWC 2026 Predictor",70,1310);
+  ctx.fillStyle="#9eadd1";ctx.font="600 22px Inter, Arial";ctx.fillText("Build yours with the RLWC 2026 Predictor",70,1310);
   c.style.display="block";document.getElementById("shareSection").classList.remove("hidden");document.getElementById("shareSection").scrollIntoView({behavior:"smooth"});toast("Share image created")
 }
 function drawVersus(ctx,t1,t2,pick,x,y,w){
-  ctx.fillStyle="#13241a";roundRect(ctx,x,y,w,120,22,true,false);
+  ctx.fillStyle="#0e1d43";roundRect(ctx,x,y,w,120,22,true,false);
   ctx.fillStyle="#fff";ctx.font="900 34px Inter, Arial";ctx.fillText(`${flags[t1]} ${t1}`,x+28,y+48);
   ctx.fillText(`${flags[t2]} ${t2}`,x+28,y+96);
-  ctx.fillStyle="#d8ff45";ctx.font="900 29px Inter, Arial";ctx.textAlign="right";ctx.fillText(`${flags[pick.winner]} ${pick.winner} by ${pick.margin==="1-10"?"1–10":"11+"}`,x+w-28,y+74);ctx.textAlign="left"
+  ctx.fillStyle="#39d9ff";ctx.font="900 29px Inter, Arial";ctx.textAlign="right";ctx.fillText(`${flags[pick.winner]} ${pick.winner} by ${pick.margin==="1-10"?"1–10":"11+"}`,x+w-28,y+74);ctx.textAlign="left"
 }
 function roundRect(ctx,x,y,w,h,r,fill,stroke){
   if(w<2*r)r=w/2;if(h<2*r)r=h/2;ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();if(fill)ctx.fill();if(stroke)ctx.stroke()
