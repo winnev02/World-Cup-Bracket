@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07110b" />
+  <meta name="description" content="Build and share your 2026 Rugby League World Cup predictions." />
+  <title>RLWC 2026 Predictor</title>
+  <style>
+    :root{
+      --bg:#07110b;
+      --panel:#0e1b13;
+      --panel2:#13241a;
+      --line:#284132;
+      --text:#f7fff9;
+      --muted:#9eb4a5;
+      --accent:#d8ff45;
+      --accent2:#95ffca;
+      --danger:#ff7474;
+      --shadow:0 24px 80px rgba(0,0,0,.38);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 85% 5%,rgba(216,255,69,.13),transparent 28rem),
+        radial-gradient(circle at 10% 30%,rgba(149,255,202,.08),transparent 24rem),
+        var(--bg);
+    }
+    button{font:inherit}
+    .shell{width:min(1180px,calc(100% - 24px));margin:auto;padding:14px 0 72px}
+    .hero{
+      position:relative;overflow:hidden;
+      min-height:360px;
+      border:1px solid var(--line);
+      border-radius:28px;
+      padding:clamp(26px,5vw,58px);
+      background:
+        linear-gradient(135deg,rgba(255,255,255,.02),rgba(255,255,255,0)),
+        var(--panel);
+      box-shadow:var(--shadow);
+      display:flex;align-items:flex-end
+    }
+    .hero:before{
+      content:"RLWC";
+      position:absolute;right:-12px;top:-26px;
+      font-weight:1000;font-size:clamp(7rem,18vw,15rem);
+      letter-spacing:-.08em;color:rgba(255,255,255,.025)
+    }
+    .hero:after{
+      content:"🏉";
+      position:absolute;right:6%;bottom:8%;
+      font-size:clamp(5rem,12vw,9rem);
+      transform:rotate(-18deg);
+      filter:drop-shadow(0 20px 24px rgba(0,0,0,.35));
+      opacity:.92
+    }
+    .hero-copy{position:relative;z-index:2;max-width:760px}
+    .kicker{color:var(--accent);font-weight:900;letter-spacing:.16em;text-transform:uppercase;font-size:.78rem}
+    h1{font-size:clamp(2.7rem,7.5vw,6.3rem);line-height:.88;letter-spacing:-.065em;margin:14px 0 18px;max-width:760px}
+    .hero p{color:var(--muted);font-size:1.02rem;line-height:1.65;max-width:680px;margin:0}
+    .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+    .metric,.section{
+      border:1px solid var(--line);background:rgba(14,27,19,.94);box-shadow:var(--shadow)
+    }
+    .metric{border-radius:18px;padding:16px}
+    .metric-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:800}
+    .metric-value{font-size:1.35rem;font-weight:950;margin-top:5px;letter-spacing:-.035em;overflow:hidden;text-overflow:ellipsis}
+    .actions{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}
+    .btn{
+      border:1px solid var(--line);background:var(--panel);color:var(--text);
+      border-radius:999px;padding:12px 17px;font-weight:850;cursor:pointer;
+      transition:.18s ease
+    }
+    .btn:hover{transform:translateY(-2px);border-color:#4e745c}
+    .btn.primary{background:var(--accent);border-color:var(--accent);color:#0c1306}
+    .btn.secondary{background:var(--accent2);border-color:var(--accent2);color:#07110b}
+    .btn.danger{color:#ffb3b3}
+    .section{border-radius:24px;padding:clamp(18px,3vw,30px);margin-top:16px}
+    .section-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;margin-bottom:18px}
+    h2{font-size:clamp(1.4rem,3vw,2.2rem);letter-spacing:-.045em;margin:0}
+    .sub{color:var(--muted);font-size:.92rem;line-height:1.5;margin-top:6px}
+    .games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .match{
+      border:1px solid var(--line);background:var(--panel2);border-radius:18px;padding:14px;
+      transition:.2s ease
+    }
+    .match:has(.selected){border-color:#6f8c77;box-shadow:inset 0 0 0 1px rgba(216,255,69,.08)}
+    .match-title{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;font-weight:950;margin-bottom:12px;letter-spacing:-.02em}
+    .flag{font-size:1.4rem}
+    .options{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+    .pick{
+      min-height:58px;border:1px solid #35513e;background:#0b160f;color:var(--text);
+      border-radius:13px;padding:8px;font-weight:850;cursor:pointer;line-height:1.1;
+      transition:.16s ease
+    }
+    .pick:hover{transform:translateY(-1px);border-color:#587865}
+    .pick small{display:block;color:var(--muted);font-weight:700;margin-top:4px}
+    .pick.selected{
+      background:var(--accent);border-color:var(--accent);color:#0a1207;
+      box-shadow:0 10px 22px rgba(216,255,69,.14)
+    }
+    .pick.selected small{color:#43501d}
+    .tables{display:grid;grid-template-columns:1fr 1.2fr;gap:14px}
+    .table-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:900;margin:0 0 9px}
+    .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--panel2)}
+    table{width:100%;border-collapse:collapse;min-width:520px;font-size:.88rem}
+    th,td{padding:11px 10px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+    th{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+    th:nth-child(2),td:nth-child(2){text-align:left}
+    tr:last-child td{border-bottom:none}
+    tr.qualifier{background:rgba(216,255,69,.08)}
+    .seed{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#203126;font-size:.75rem;font-weight:900}
+    .bracket-grid{display:grid;grid-template-columns:1fr 160px 1fr;gap:14px;align-items:center}
+    .final-card{border:1px solid var(--line);background:var(--panel2);border-radius:18px;padding:16px}
+    .round{font-size:.72rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;font-weight:900;margin-bottom:11px}
+    .connector{text-align:center;color:var(--muted);font-weight:850;font-size:.84rem}
+    .locked{padding:28px;border:1px dashed #3f604a;border-radius:17px;text-align:center;color:var(--muted)}
+    .champion{
+      margin-top:16px;border-radius:22px;padding:28px;text-align:center;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));color:#07110b
+    }
+    .champion span{font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;font-weight:900;opacity:.65}
+    .champion strong{display:block;font-size:clamp(2.4rem,7vw,5rem);letter-spacing:-.065em;margin:5px 0}
+    .hidden{display:none!important}
+    .share-preview{margin-top:16px}
+    canvas{max-width:100%;border-radius:20px;border:1px solid var(--line);display:none}
+    .toast{
+      position:fixed;left:50%;bottom:20px;transform:translate(-50%,15px);
+      padding:11px 16px;border-radius:999px;background:white;color:#07110b;
+      font-weight:900;opacity:0;transition:.2s ease;pointer-events:none;z-index:50;box-shadow:var(--shadow)
+    }
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    footer{text-align:center;color:var(--muted);font-size:.8rem;padding:28px 0 0}
+    @media(max-width:860px){
+      .games,.tables{grid-template-columns:1fr}
+      .bracket-grid{grid-template-columns:1fr}
+      .connector:after{content:" ↓"}
+      .hero:after{opacity:.35}
+    }
+    @media(max-width:580px){
+      .shell{width:min(100% - 14px,1180px);padding-top:7px}
+      .hero,.section{border-radius:18px}
+      .hero{min-height:330px;padding:24px}
+      .hero:after{right:-4%;bottom:5%}
+      .metrics{grid-template-columns:1fr}
+      .actions .btn{flex:1 1 calc(50% - 6px)}
+      .section-head{align-items:flex-start;flex-direction:column}
+      .pick{font-size:.83rem;padding:7px}
+    }
+  </style>
+</head>
+<body>
+<main class="shell">
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="kicker">2026 Rugby League World Cup</div>
+      <h1>Pick every match. Build your final.</h1>
+      <p>Choose each winner by 1–10 or 11+, watch the ladders update live, then share your completed World Cup bracket.</p>
+    </div>
+  </section>
+
+  <section class="metrics">
+    <div class="metric"><div class="metric-label">Pool picks</div><div class="metric-value" id="progressMetric">0/15</div></div>
+    <div class="metric"><div class="metric-label">World Cup Final</div><div class="metric-value" id="finalMetric">TBC</div></div>
+    <div class="metric"><div class="metric-label">Champion</div><div class="metric-value" id="championMetric">TBC</div></div>
+  </section>
+
+  <div class="actions">
+    <button class="btn primary" id="shareBtn">Share bracket link</button>
+    <button class="btn secondary" id="imageBtn">Create share image</button>
+    <button class="btn" id="randomBtn">Randomise pools</button>
+    <button class="btn danger" id="resetBtn">Reset</button>
+  </div>
+
+  <section class="section">
+    <div class="section-head"><div><h2>Pool A</h2><div class="sub">The top two teams qualify for the semi-finals.</div></div></div>
+    <div class="games" id="gamesA"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><div><h2>Pools B and C crossover</h2><div class="sub">Every Pool B team plays every Pool C team. All six teams share one ladder.</div></div></div>
+    <div class="games" id="gamesBC"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><div><h2>Live ladders</h2><div class="sub">A 1–10 pick is estimated as a 6-point margin. An 11+ pick is estimated as 14 points.</div></div></div>
+    <div class="tables">
+      <div><div class="table-label">Pool A</div><div class="table-wrap"><table><thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>L</th><th>+/-</th><th>Pts</th></tr></thead><tbody id="ladderA"></tbody></table></div></div>
+      <div><div class="table-label">Combined B/C</div><div class="table-wrap"><table><thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>L</th><th>+/-</th><th>Pts</th></tr></thead><tbody id="ladderBC"></tbody></table></div></div>
+    </div>
+  </section>
+
+  <section class="section" id="finalsSection">
+    <div class="section-head"><div><h2>Finals bracket</h2><div class="sub">Complete all 15 pool matches to unlock the semi-finals.</div></div></div>
+    <div id="locked" class="locked">Finish every pool prediction to generate your finals bracket.</div>
+    <div id="bracket" class="hidden">
+      <div class="bracket-grid">
+        <div>
+          <div class="final-card"><div class="round">Semi-final 1 · A2 vs BC1</div><div id="semi1"></div></div>
+          <div class="final-card" style="margin-top:14px"><div class="round">Semi-final 2 · A1 vs BC2</div><div id="semi2"></div></div>
+        </div>
+        <div class="connector">Winners advance</div>
+        <div class="final-card"><div class="round">World Cup Final</div><div id="finalGame"></div></div>
+      </div>
+      <div class="champion hidden" id="championBox"><span>Your predicted world champion</span><strong id="championName"></strong><div id="championMargin"></div></div>
+    </div>
+  </section>
+
+  <section class="section share-preview hidden" id="shareSection">
+    <div class="section-head"><div><h2>Your shareable image</h2><div class="sub">Save it to your camera roll and post it anywhere.</div></div></div>
+    <canvas id="shareCanvas" width="1080" height="1350"></canvas>
+    <div class="actions">
+      <button class="btn primary" id="downloadImageBtn">Download image</button>
+      <button class="btn" id="nativeImageShareBtn">Share image</button>
+    </div>
+  </section>
+
+  <footer>Unofficial fan-made tournament predictor.</footer>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const flags={
+  "Australia":"🇦🇺","New Zealand":"🇳🇿","Fiji":"🇫🇯","Cook Islands":"🇨🇰",
+  "England":"🏴","Samoa":"🇼🇸","Lebanon":"🇱🇧","Tonga":"🇹🇴","Papua New Guinea":"🇵🇬","France":"🇫🇷"
+};
+const teamsA=["Australia","New Zealand","Fiji","Cook Islands"];
+const teamsB=["England","Samoa","Lebanon"];
+const teamsC=["Tonga","Papua New Guinea","France"];
+const gamesA=[
+["Australia","New Zealand"],["Australia","Fiji"],["Australia","Cook Islands"],
+["New Zealand","Fiji"],["New Zealand","Cook Islands"],["Fiji","Cook Islands"]
+];
+const gamesBC=[]; teamsB.forEach(b=>teamsC.forEach(c=>gamesBC.push([b,c])));
+const state={pool:{},semi1:null,semi2:null,final:null};
+const margins={"1-10":6,"11+":14};
+
+function key(group,i){return `${group}-${i}`}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2200)}
+function compactState(){return {p:state.pool,s1:state.semi1,s2:state.semi2,f:state.final}}
+function encodeState(){
+  return btoa(unescape(encodeURIComponent(JSON.stringify(compactState())))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")
+}
+function decodeState(v){
+  try{
+    const pad=v.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((v.length+3)%4);
+    const x=JSON.parse(decodeURIComponent(escape(atob(pad))));
+    state.pool=x.p||{};state.semi1=x.s1||null;state.semi2=x.s2||null;state.final=x.f||null
+  }catch(e){console.warn(e)}
+}
+function shareUrl(){const u=new URL(location.href);u.searchParams.set("picks",encodeState());return u.toString()}
+function updateUrl(){
+  const u=new URL(location.href);
+  if(Object.keys(state.pool).length||state.semi1||state.semi2||state.final)u.searchParams.set("picks",encodeState());else u.searchParams.delete("picks");
+  history.replaceState(null,"",u)
+}
+function pickButton(option,selected,onClick){
+  const b=document.createElement("button");b.className="pick";b.type="button";
+  if(selected&&selected.winner===option.winner&&selected.margin===option.margin)b.classList.add("selected");
+  b.innerHTML=`<span class="flag">${flags[option.winner]}</span> ${option.winner}<small>${option.margin==="1-10"?"by 1–10":"by 11+"}</small>`;
+  b.onclick=onClick;return b
+}
+function renderGame(group,game,i){
+  const card=document.createElement("article");card.className="match";
+  card.innerHTML=`<div class="match-title"><span class="flag">${flags[game[0]]}</span>${game[0]} <span style="color:var(--muted)">vs</span> ${game[1]}<span class="flag">${flags[game[1]]}</span></div>`;
+  const opts=document.createElement("div");opts.className="options";
+  const selected=state.pool[key(group,i)];
+  [{winner:game[0],margin:"1-10"},{winner:game[0],margin:"11+"},{winner:game[1],margin:"1-10"},{winner:game[1],margin:"11+"}]
+    .forEach(o=>opts.appendChild(pickButton(o,selected,()=>{state.pool[key(group,i)]=o;state.semi1=state.semi2=state.final=null;render()})));
+  card.appendChild(opts);return card
+}
+function ladder(teams,group,games){
+  const s=Object.fromEntries(teams.map(t=>[t,{team:t,p:0,w:0,l:0,pd:0,pts:0}]));
+  games.forEach((g,i)=>{const p=state.pool[key(group,i)];if(!p)return;const loser=g[0]===p.winner?g[1]:g[0];const m=margins[p.margin];
+    s[p.winner].p++;s[p.winner].w++;s[p.winner].pts+=2;s[p.winner].pd+=m;s[loser].p++;s[loser].l++;s[loser].pd-=m;
+  });
+  return Object.values(s).sort((a,b)=>b.pts-a.pts||b.pd-a.pd||b.w-a.w||a.team.localeCompare(b.team))
+}
+function table(id,rows){
+  document.getElementById(id).innerHTML=rows.map((r,i)=>`<tr class="${i<2?"qualifier":""}"><td><span class="seed">${i+1}</span></td><td><span class="flag">${flags[r.team]}</span> <strong>${r.team}</strong></td><td>${r.p}</td><td>${r.w}</td><td>${r.l}</td><td>${r.pd>0?"+":""}${r.pd}</td><td><strong>${r.pts}</strong></td></tr>`).join("")
+}
+function knockout(id,teams,selected,setter){
+  const c=document.getElementById(id);c.innerHTML=`<div class="match-title"><span class="flag">${flags[teams[0]]}</span>${teams[0]} <span style="color:var(--muted)">vs</span> ${teams[1]}<span class="flag">${flags[teams[1]]}</span></div>`;
+  const opts=document.createElement("div");opts.className="options";
+  teams.forEach(t=>["1-10","11+"].forEach(m=>{const o={winner:t,margin:m};opts.appendChild(pickButton(o,selected,()=>{setter(o);render()}))}));
+  c.appendChild(opts)
+}
+function renderBracket(a,bc){
+  const complete=Object.keys(state.pool).length===15;
+  document.getElementById("locked").classList.toggle("hidden",complete);
+  document.getElementById("bracket").classList.toggle("hidden",!complete);
+  if(!complete)return;
+  const s1=[a[1].team,bc[0].team],s2=[a[0].team,bc[1].team];
+  if(state.semi1&&!s1.includes(state.semi1.winner))state.semi1=null;
+  if(state.semi2&&!s2.includes(state.semi2.winner))state.semi2=null;
+  knockout("semi1",s1,state.semi1,p=>{state.semi1=p;state.final=null});
+  knockout("semi2",s2,state.semi2,p=>{state.semi2=p;state.final=null});
+  const f=document.getElementById("finalGame");
+  if(state.semi1&&state.semi2){
+    const finalists=[state.semi1.winner,state.semi2.winner];
+    if(state.final&&!finalists.includes(state.final.winner))state.final=null;
+    knockout("finalGame",finalists,state.final,p=>state.final=p)
+  }else f.innerHTML='<div class="locked">Pick both semi-final winners.</div>';
+  const box=document.getElementById("championBox");
+  box.classList.toggle("hidden",!state.final);
+  if(state.final){document.getElementById("championName").textContent=`${flags[state.final.winner]} ${state.final.winner}`;document.getElementById("championMargin").textContent=`Winning the final by ${state.final.margin==="1-10"?"1–10":"11+"}`}
+}
+function render(){
+  const aWrap=document.getElementById("gamesA"),bcWrap=document.getElementById("gamesBC");aWrap.innerHTML="";bcWrap.innerHTML="";
+  gamesA.forEach((g,i)=>aWrap.appendChild(renderGame("A",g,i)));gamesBC.forEach((g,i)=>bcWrap.appendChild(renderGame("BC",g,i)));
+  const a=ladder(teamsA,"A",gamesA),bc=ladder([...teamsB,...teamsC],"BC",gamesBC);
+  table("ladderA",a);table("ladderBC",bc);renderBracket(a,bc);
+  document.getElementById("progressMetric").textContent=`${Object.keys(state.pool).length}/15`;
+  document.getElementById("finalMetric").textContent=state.semi1&&state.semi2?`${state.semi1.winner} vs ${state.semi2.winner}`:"TBC";
+  document.getElementById("championMetric").textContent=state.final?state.final.winner:"TBC";
+  updateUrl()
+}
+async function shareLink(){
+  const data={title:"My RLWC 2026 predictions",text:state.final?`I picked ${state.final.winner} to win the 2026 Rugby League World Cup.`:"Make your 2026 Rugby League World Cup bracket.",url:shareUrl()};
+  if(navigator.share){try{await navigator.share(data)}catch(e){}}else{await navigator.clipboard.writeText(data.url);toast("Share link copied")}
+}
+function randomise(){
+  state.pool={};
+  [...gamesA.map((g,i)=>["A",g,i]),...gamesBC.map((g,i)=>["BC",g,i])].forEach(([group,g,i])=>state.pool[key(group,i)]={winner:g[Math.random()<.5?0:1],margin:Math.random()<.68?"1-10":"11+"});
+  state.semi1=state.semi2=state.final=null;render();document.getElementById("finalsSection").scrollIntoView({behavior:"smooth"})
+}
+function fitText(ctx,text,maxWidth,startSize,minSize=24){
+  let size=startSize;ctx.font=`900 ${size}px Inter, Arial`;
+  while(ctx.measureText(text).width>maxWidth&&size>minSize){size-=2;ctx.font=`900 ${size}px Inter, Arial`}
+  return size
+}
+function drawShareImage(){
+  if(!state.final){toast("Finish the bracket first");return}
+  const c=document.getElementById("shareCanvas"),ctx=c.getContext("2d"),W=c.width,H=c.height;
+  const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,"#07110b");grad.addColorStop(1,"#17331f");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="rgba(216,255,69,.08)";ctx.beginPath();ctx.arc(930,170,250,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#d8ff45";ctx.font="900 34px Inter, Arial";ctx.fillText("2026 RUGBY LEAGUE WORLD CUP",70,90);
+  ctx.fillStyle="#ffffff";ctx.font="900 84px Inter, Arial";ctx.fillText("MY WORLD CUP",70,190);ctx.fillText("PREDICTIONS",70,280);
+  ctx.fillStyle="#9eb4a5";ctx.font="600 29px Inter, Arial";ctx.fillText("Semi-finalists, finalists and champion",70,335);
+
+  const a=ladder(teamsA,"A",gamesA),bc=ladder([...teamsB,...teamsC],"BC",gamesBC);
+  const semis=[[a[1].team,bc[0].team,state.semi1],[a[0].team,bc[1].team,state.semi2]];
+  let y=430;
+  ctx.fillStyle="#d8ff45";ctx.font="900 25px Inter, Arial";ctx.fillText("SEMI-FINAL 1",70,y);
+  y+=42;drawVersus(ctx,semis[0][0],semis[0][1],semis[0][2],70,y,940);y+=150;
+  ctx.fillStyle="#d8ff45";ctx.font="900 25px Inter, Arial";ctx.fillText("SEMI-FINAL 2",70,y);
+  y+=42;drawVersus(ctx,semis[1][0],semis[1][1],semis[1][2],70,y,940);y+=170;
+  ctx.fillStyle="#d8ff45";ctx.font="900 25px Inter, Arial";ctx.fillText("WORLD CUP FINAL",70,y);
+  y+=42;drawVersus(ctx,state.semi1.winner,state.semi2.winner,state.final,70,y,940);y+=180;
+  ctx.fillStyle="#d8ff45";roundRect(ctx,70,y,940,180,28,true,false);
+  ctx.fillStyle="#07110b";ctx.font="900 25px Inter, Arial";ctx.fillText("MY WORLD CHAMPION",110,y+48);
+  const champ=`${flags[state.final.winner]} ${state.final.winner}`;
+  const fs=fitText(ctx,champ,850,76,44);ctx.font=`900 ${fs}px Inter, Arial`;ctx.fillText(champ,110,y+125);
+  ctx.font="700 25px Inter, Arial";ctx.fillText(`Final margin: ${state.final.margin==="1-10"?"1–10":"11+"}`,110,y+160);
+  ctx.fillStyle="#9eb4a5";ctx.font="600 22px Inter, Arial";ctx.fillText("Build yours with the RLWC 2026 Predictor",70,1310);
+  c.style.display="block";document.getElementById("shareSection").classList.remove("hidden");document.getElementById("shareSection").scrollIntoView({behavior:"smooth"});toast("Share image created")
+}
+function drawVersus(ctx,t1,t2,pick,x,y,w){
+  ctx.fillStyle="#13241a";roundRect(ctx,x,y,w,120,22,true,false);
+  ctx.fillStyle="#fff";ctx.font="900 34px Inter, Arial";ctx.fillText(`${flags[t1]} ${t1}`,x+28,y+48);
+  ctx.fillText(`${flags[t2]} ${t2}`,x+28,y+96);
+  ctx.fillStyle="#d8ff45";ctx.font="900 29px Inter, Arial";ctx.textAlign="right";ctx.fillText(`${flags[pick.winner]} ${pick.winner} by ${pick.margin==="1-10"?"1–10":"11+"}`,x+w-28,y+74);ctx.textAlign="left"
+}
+function roundRect(ctx,x,y,w,h,r,fill,stroke){
+  if(w<2*r)r=w/2;if(h<2*r)r=h/2;ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();if(fill)ctx.fill();if(stroke)ctx.stroke()
+}
+function canvasBlob(){return new Promise(resolve=>document.getElementById("shareCanvas").toBlob(resolve,"image/png",1))}
+async function downloadImage(){
+  const blob=await canvasBlob();const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="my-rlwc-2026-bracket.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+async function nativeImageShare(){
+  const blob=await canvasBlob();const file=new File([blob],"my-rlwc-2026-bracket.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"My RLWC 2026 bracket"})}catch(e){}}else downloadImage()
+}
+document.getElementById("shareBtn").onclick=shareLink;
+document.getElementById("imageBtn").onclick=drawShareImage;
+document.getElementById("randomBtn").onclick=randomise;
+document.getElementById("resetBtn").onclick=()=>{state.pool={};state.semi1=state.semi2=state.final=null;document.getElementById("shareSection").classList.add("hidden");render();toast("Bracket reset")};
+document.getElementById("downloadImageBtn").onclick=downloadImage;
+document.getElementById("nativeImageShareBtn").onclick=nativeImageShare;
+const params=new URLSearchParams(location.search);if(params.get("picks"))decodeState(params.get("picks"));render();
+</script>
+</body>
+</html>
